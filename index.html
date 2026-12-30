@@ -1,0 +1,109 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calisthenics AI</title>
+<style>
+@import url(https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap);
+:root{--bg:#e9ecef;--ink:#17222e;--card:#fff;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#17222e;--ink:#e9ecef;--card:#223243}}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px 'Barlow Condensed',Arial Narrow,sans-serif}
+main{max-width:1100px;align-items:start;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}@media(max-width:700px){main{grid-template-columns:1fr}}
+h1{margin:0;font-size:34px}button,select,input,label.f{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink)}
+input[type=number]{width:5em}canvas{width:100%;max-height:75vh;object-fit:contain;background:#000}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+aside{background:#12151c;color:#fff;border-radius:8px;padding:22px}aside h2{margin:0;font-size:48px;text-transform:uppercase;line-height:1}
+.mut{color:#969eac;margin:4px 0}#speed{font-size:80px;font-weight:700;line-height:1;margin-right:10px}#state{font-size:22px;font-weight:700;min-height:26px;color:#50dc64}#state.bad{color:#ff4646}
+aside hr{border:0;border-top:2px solid #373e4c;margin:14px 0}#log{list-style:none;margin:8px 0;padding:0;max-height:46vh;overflow:auto}
+#log li{display:grid;grid-template-columns:1fr auto;padding:6px 10px;border-radius:8px;font-size:26px}#log li:last-child{background:#282f3e}
+#log small{grid-row:2;font-size:16px;color:#969eac}#log b{grid-row:1/3;grid-column:2;align-self:center;font-size:32px;color:#ffbe3c}
+#tip{background:#342814;border-radius:14px;padding:14px 18px;font-size:25px}#tip strong{display:block;color:#ffbe3c}#csv,#vid{margin-top:14px;width:100%}#vid:disabled{opacity:.45}
+</style>
+<main><section><h1>Calisthenics AI</h1>
+<div class="row"><select id="ex"></select><select id="lang"><option value="it">Italiano</option><option value="en">English</option></select></div>
+<div class="row"><label class="f"><span data-t="file"></span> <input id="file" type="file" accept="video/*" hidden></label><button id="cam" data-t="cam"></button><button id="stop" data-t="stop"></button></div>
+<div class="row"><span data-t="height_cm"></span><input id="cm" type="number" value="162"><span data-t="ext"></span><input id="ext" type="number"><span data-t="flex"></span><input id="flex" type="number"></div>
+<p id="msg" role="status"></p><canvas id="cv" width="360" height="640"></canvas></section>
+<aside><h2 id="name"></h2><p class="mut" id="view"></p>
+<p class="mut" data-t="speed"></p><span id="speed">0</span><span class="mut">cm/s</span><div class="mut" id="dir"></div><div id="state" aria-live="polite"></div>
+<hr><div class="mut"><span data-t="scores"></span>: <span id="count">0</span> GOOD REP</div><ul id="log"></ul><p class="mut" data-t="outof"></p>
+<div id="tip"><strong data-t="tip"></strong><span id="tiptext"></span></div><button id="csv" data-t="csv"></button><button id="vid" data-t="vid" disabled></button></aside></main>
+<video id="v" playsinline muted hidden></video>
+<script src="engine.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i),v=$('v'),cv=$('cv'),g=cv.getContext('2d');
+const T={it:{vid:'Scarica video',make:'Creo il video: tieni la pagina aperta e in primo piano.',made:'Video scaricato.',errX:'Questo browser non riesce a creare il video. Prova con Chrome aggiornato.',speed:'Velocità (spalle)',scores:'Voti',outof:'Su 100, in base ai controlli superati.',tip:'Consiglio',height_cm:'Altezza (cm)',up:'SU',down:'GIÙ',still:'FERMO',rep:'Rip.',ok:'Continua così.',t_visibility:'Inquadra tutto il corpo.',t_lockout:'Distendi del tutto tra una ripetizione e l’altra.',t_height:'Porta il mento sopra la sbarra.',t_depth:'Scendi un po’ di più.',t_bodyline:'Tieni il corpo in linea.',file:'Carica un video',cam:'Usa la fotocamera',stop:'Ferma',ext:'Braccia o gambe distese (°)',flex:'Piegamento richiesto (°)',csv:'Scarica CSV',load:'Carico il modello…',run:'Analisi in corso',end:'Analisi finita',errM:'Modello non caricato. Controlla la connessione e riprova.',errV:'Il browser non legge questo video. Convertilo in MP4 (H.264) e ricaricalo.',errC:'Fotocamera non disponibile. Apri la pagina da https o localhost e consenti l’accesso.',front:'Riprendi di fronte, a figura intera.',side:'Riprendi di lato, a figura intera.',GOOD:'GOOD REP',NOREP:'NO REP',NE:'NON VALUTABILE',visibility:'corpo non visibile',lockout:'distensione incompleta',height:'mento alla sbarra',depth:'poca profondità',bodyline:'corpo non allineato'},
+en:{vid:'Download video',make:'Making the video: keep this page open and in front.',made:'Video downloaded.',errX:'This browser can’t create the video. Try an up-to-date Chrome.',speed:'Speed (shoulders)',scores:'Scores',outof:'Out of 100, from the checks passed.',tip:'Tip',height_cm:'Height (cm)',up:'UP',down:'DOWN',still:'STILL',rep:'Rep',ok:'Keep it up.',t_visibility:'Keep your whole body in view.',t_lockout:'Fully straighten between reps.',t_height:'Get your chin over the bar.',t_depth:'Go a bit deeper.',t_bodyline:'Keep your body in line.',file:'Load a video',cam:'Use the camera',stop:'Stop',ext:'Straight arms or legs (°)',flex:'Required bend (°)',csv:'Download CSV',load:'Loading the model…',run:'Analysing',end:'Analysis finished',errM:'The model did not load. Check your connection and try again.',errV:'This browser can’t read the video. Convert it to MP4 (H.264) and load it again.',errC:'Camera unavailable. Open the page over https or localhost and allow access.',front:'Film from the front, whole body in view.',side:'Film from the side, whole body in view.',GOOD:'GOOD REP',NOREP:'NO REP',NE:'NOT EVALUABLE',visibility:'body not visible',lockout:'incomplete lockout',height:'chin to bar',depth:'not deep enough',bodyline:'body not straight'}};
+let L='it',c,lm,run=0,stream;
+const t=k=>T[L][k],say=k=>$('msg').textContent=t(k);
+function texts(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ const k=$('ex').value||'pullup';$('ex').innerHTML=Object.entries(Engine.EX).map(([i,e])=>`<option value="${i}">${e[L]}</option>`).join('');$('ex').value=k;
+ $('view').textContent=t(k==='pullup'?'front':'side');$('flex').disabled=['pullup','squat'].includes(k);show()}
+function reset(){const k=$('ex').value;c=Engine.Counter(k,{ext:+$('ext').value,flex:+$('flex').value});hist=[];px=0;$('speed').textContent=0;$('dir').textContent='';show()}
+function pick(){halt();const e=Engine.EX[$('ex').value];$('ext').value=e.ext;$('flex').value=e.flex;$('flex').disabled=['pullup','squat'].includes($('ex').value);$('view').textContent=t($('ex').value==='pullup'?'front':'side');reset()}
+const score=x=>{if(x.status==='NE')return'–';const k=$('ex').value,n=k==='pushup'?3:2;return Math.round(100*(n-x.fail.length)/n)};
+let hist=[],px=0;
+function show(){if(!c)return;const r=c.reps,l=r.at(-1);$('name').textContent=Engine.EX[$('ex').value][L];
+ $('count').textContent=r.filter(x=>x.status==='GOOD').length;
+ $('state').textContent=l?t(l.status):'';$('state').className=l&&l.status!=='GOOD'?'bad':'';
+ $('log').innerHTML=r.map(x=>`<li><span>${t('rep')} ${x.n}</span><b>${score(x)}</b><small>${t(x.status)}${x.fail.length?': '+x.fail.map(t).join(', '):''}</small></li>`).join('');
+ $('log').scrollTop=1e6;$('tiptext').textContent=l&&l.fail.length?t('t_'+l.fail[0]):t('ok')}
+function speed(p,time){let v=0;
+ if(p&&p[11].visibility>.5&&p[23].visibility>.5){const y=(p[11].y+p[12].y)/2;
+  px=Math.max(px,Math.hypot(p[11].x-p[23].x,p[11].y-p[23].y));hist.push([time,y]);
+  while(time-hist[0][0]>0.25)hist.shift();const [t0,y0]=hist[0];
+  if(time>t0)v=(y0-y)/(time-t0)*(0.288*$('cm').value/px)}else hist=[];
+ if(Math.abs(v)<6)v=0;$('speed').textContent=Math.round(Math.abs(v));$('dir').textContent=t(v>0?'up':v<0?'down':'still')}
+async function model(){if(lm)return true;say('load');try{const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ const m=await import(u+'/vision_bundle.mjs');const f=await m.FilesetResolver.forVisionTasks(u+'/wasm');
+ lm=await m.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO'});return true}catch(e){console.error(e);say('errM');return false}}
+let stamp=0;
+function frame(time){const w=v.videoWidth,h=v.videoHeight;if(cv.width!==w){cv.width=w;cv.height=h}g.drawImage(v,0,0);
+ const p=lm.detectForVideo(v,stamp+=33).landmarks[0]?.map(q=>({x:q.x*w,y:q.y*h,visibility:q.visibility}));
+ speed(p,time);const out=c.update(p,time);if(out.done)show();
+ if(p){g.lineWidth=w/150;g.strokeStyle=c.reps.at(-1)?.status==='NOREP'?'#ff4d55':'#3ddc6d';
+  for(const [a,b] of [[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])
+   if(p[a].visibility>.5&&p[b].visibility>.5){g.beginPath();g.moveTo(p[a].x,p[a].y);g.lineTo(p[b].x,p[b].y);g.stroke()}}return p}
+let data=[],ready=false;
+function halt(){ready=false;$('vid').disabled=true;run++;stream?.getTracks().forEach(x=>x.stop());stream=null;v.srcObject=null}
+function done(){c.finish();show();say('end')}
+const once=n=>new Promise((ok,no)=>{v.addEventListener(n,ok,{once:true});v.addEventListener('error',no,{once:true})});
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;halt();const me=run;reset();if(!await model())return;
+ try{const ready=once('loadeddata');v.src=URL.createObjectURL(f);v.load();await ready;if(!v.videoWidth)throw 0}catch{say('errV');return}
+ say('run');data=[];for(let s=0.001;s<v.duration&&me===run;s+=1/30){const seek=once('seeked');v.currentTime=s;await seek;data.push({time:s,p:frame(s),v:$('speed').textContent})}
+ if(me===run){done();ready=true;$('vid').disabled=false}};
+$('cam').onclick=async()=>{halt();const me=run;reset();if(!await model())return;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});v.removeAttribute('src');v.srcObject=stream;await v.play()}catch{say('errC');return}
+ say('run');(function loop(){if(me!==run)return;frame(performance.now()/1000);requestAnimationFrame(loop)})()};
+$('stop').onclick=()=>{halt();done()};
+$('csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['rep,result,reasons,extension,min_angle\n'+c.reps.map(r=>[r.n,r.status,r.fail.join(' '),r.ext,r.min].join()).join('\n')]));a.download='reps.csv';a.click()};
+// Video da scaricare: riproduce in tempo reale e ridisegna scheletro e pannello
+function paint(x,d){const w=v.videoWidth,h=v.videoHeight,k=Math.min(720/w,1350/h),ox=(720-w*k)/2,oy=(1350-h*k)/2;
+ x.fillStyle='#000';x.fillRect(0,0,720,1350);x.drawImage(v,ox,oy,w*k,h*k);
+ const seen=c.reps.filter(r=>r.end<=d.time),last=seen.at(-1),p=d.p;
+ if(p){const P=i=>[ox+p[i].x*k,oy+p[i].y*k];x.lineWidth=6;x.strokeStyle=last&&last.status==='NOREP'?'#ff4646':'#50dc64';
+  for(const [a,b] of [[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])
+   if(p[a].visibility>.5&&p[b].visibility>.5){x.beginPath();x.moveTo(...P(a));x.lineTo(...P(b));x.stroke();
+    x.fillStyle='#fff';for(const j of [a,b]){x.beginPath();x.arc(...P(j),7,0,7);x.fill()}}}
+ x.fillStyle='#12151c';x.fillRect(720,0,360,1350);
+ const T_=(s,y,size,col,px=750,al='left')=>{x.font=`700 ${size}px Arial`;x.fillStyle=col;x.textAlign=al;x.fillText(s,px,y,310)};
+ T_(Engine.EX[$('ex').value][L].toUpperCase(),95,50,'#fff');T_(t('speed'),170,22,'#969eac');
+ T_(d.v,250,80,'#fff');T_('cm/s',250,26,'#969eac',920);T_(t('scores'),330,24,'#969eac');
+ seen.slice(-10).forEach((r,i)=>{const y=385+i*76;T_(t('rep')+' '+r.n,y,30,'#fff');T_(String(score(r)),y,34,'#ffbe3c',1050,'right');
+  T_(t(r.status)+(r.fail.length?': '+r.fail.map(t).join(', '):''),y+28,18,'#969eac')});
+ x.fillStyle='#342814';x.fillRect(736,1190,328,136);T_(t('tip'),1228,24,'#ffbe3c',756);
+ const words=t(last&&last.fail.length?'t_'+last.fail[0]:'ok').split(' ');let line='',y=1262;x.font='700 23px Arial';
+ for(const q of words){if(x.measureText(line+q).width>290){T_(line,y,23,'#fff',756);line='';y+=28}line+=q+' '}T_(line,y,23,'#fff',756)}
+$('vid').onclick=async()=>{if(!ready)return;const me=++run;$('vid').disabled=true;
+ try{const o=document.createElement('canvas');o.width=1080;o.height=1350;const x=o.getContext('2d');
+  const type=['video/mp4;codecs=avc1','video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  const seek=once('seeked');v.currentTime=0;await seek;paint(x,data[0]);
+  const rec=new MediaRecorder(o.captureStream(30),{mimeType:type,videoBitsPerSecond:6e6}),parts=[];
+  rec.ondataavailable=e=>parts.push(e.data);const stopped=new Promise(ok=>rec.onstop=ok);
+  say('make');await v.play();rec.start();let i=0;
+  await new Promise(ok=>(function loop(){while(i<data.length-1&&data[i+1].time<=v.currentTime)i++;
+    paint(x,v.ended?{...data.at(-1),time:1e9}:data[i]);v.ended||me!==run?setTimeout(ok,v.ended?1000:0):requestAnimationFrame(loop)})());
+  rec.stop();await stopped;
+  if(me===run){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));
+   a.download='calisthenics.'+(type.includes('mp4')?'mp4':'webm');a.click();say('made');$('vid').disabled=false}
+ }catch(e){console.error(e);say('errX')}};
+$('ex').onchange=pick;$('lang').onchange=e=>{L=e.target.value;texts()};
+texts();pick();
+</script></html>
