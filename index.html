@@ -15,10 +15,13 @@ aside hr{border:0;border-top:2px solid #373e4c;margin:14px 0}#log{list-style:non
 #log li{display:grid;grid-template-columns:1fr auto;padding:6px 10px;border-radius:8px;font-size:26px}#log li:last-child{background:#282f3e}
 #log small{grid-row:2;font-size:16px;color:#969eac}#log b{grid-row:1/3;grid-column:2;align-self:center;font-size:32px;color:#ffbe3c}
 #tip{background:#342814;border-radius:14px;padding:14px 18px;font-size:25px}#tip strong{display:block;color:#ffbe3c}#csv,#vid{margin-top:14px;width:100%}#vid:disabled{opacity:.45}
-</style>
-<main><section><h1>Calisthenics AI</h1>
+[hidden]{display:none!important}#home{max-width:760px;margin:auto;padding:16px}#cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#cards button{text-align:left;background:#12151c;color:#fff;border:0;border-radius:14px;padding:20px;font-size:34px;font-weight:700;text-transform:uppercase}
+#cards small{display:block;font-size:17px;font-weight:500;text-transform:none;color:#ffbe3c}#hist td{padding:6px;border-bottom:1px solid #8894a066}</style>
+<div id="home"><h1>Calisthenics AI</h1><p data-t="pick"></p><div id="cards"></div><h2 data-t="hist"></h2><table id="hist" style="width:100%"></table><button id="wipe" data-t="wipe"></button></div>
+<main hidden><section><button id="back" data-t="back"></button><h1>Calisthenics AI</h1>
 <div class="row"><select id="ex"></select><select id="lang"><option value="it">Italiano</option><option value="en">English</option></select></div>
-<div class="row"><label class="f"><span data-t="file"></span> <input id="file" type="file" accept="video/*" hidden></label><button id="cam" data-t="cam"></button><button id="stop" data-t="stop"></button></div>
+<div class="row"><label class="f"><span data-t="file"></span> <input id="file" type="file" accept="video/*" hidden></label><button id="cam" data-t="cam"></button><button id="stop" data-t="stop"></button><select id="face"><option value="environment" data-t="rear"></option><option value="user" data-t="selfie"></option></select><label><input id="snd" type="checkbox" checked> <span data-t="sound"></span></label></div>
 <div class="row"><span data-t="height_cm"></span><input id="cm" type="number" value="162"><span data-t="ext"></span><input id="ext" type="number"><span data-t="flex"></span><input id="flex" type="number"></div>
 <p id="msg" role="status"></p><canvas id="cv" width="360" height="640"></canvas></section>
 <aside><h2 id="name"></h2><p class="mut" id="view"></p>
@@ -29,18 +32,18 @@ aside hr{border:0;border-top:2px solid #373e4c;margin:14px 0}#log{list-style:non
 <script src="engine.js"></script>
 <script type="module">
 const $=i=>document.getElementById(i),v=$('v'),cv=$('cv'),g=cv.getContext('2d');
-const T={it:{vid:'Scarica video',make:'Creo il video: tieni la pagina aperta e in primo piano.',made:'Video scaricato.',errX:'Questo browser non riesce a creare il video. Prova con Chrome aggiornato.',speed:'Velocità (spalle)',scores:'Voti',outof:'Su 100, in base ai controlli superati.',tip:'Consiglio',height_cm:'Altezza (cm)',up:'SU',down:'GIÙ',still:'FERMO',rep:'Rip.',ok:'Continua così.',t_visibility:'Inquadra tutto il corpo.',t_lockout:'Distendi del tutto tra una ripetizione e l’altra.',t_height:'Porta il mento sopra la sbarra.',t_depth:'Scendi un po’ di più.',t_bodyline:'Tieni il corpo in linea.',file:'Carica un video',cam:'Usa la fotocamera',stop:'Ferma',ext:'Braccia o gambe distese (°)',flex:'Piegamento richiesto (°)',csv:'Scarica CSV',load:'Carico il modello…',run:'Analisi in corso',end:'Analisi finita',errM:'Modello non caricato. Controlla la connessione e riprova.',errV:'Il browser non legge questo video. Convertilo in MP4 (H.264) e ricaricalo.',errC:'Fotocamera non disponibile. Apri la pagina da https o localhost e consenti l’accesso.',front:'Riprendi di fronte, a figura intera.',side:'Riprendi di lato, a figura intera.',GOOD:'GOOD REP',NOREP:'NO REP',NE:'NON VALUTABILE',visibility:'corpo non visibile',lockout:'distensione incompleta',height:'mento alla sbarra',depth:'poca profondità',bodyline:'corpo non allineato'},
-en:{vid:'Download video',make:'Making the video: keep this page open and in front.',made:'Video downloaded.',errX:'This browser can’t create the video. Try an up-to-date Chrome.',speed:'Speed (shoulders)',scores:'Scores',outof:'Out of 100, from the checks passed.',tip:'Tip',height_cm:'Height (cm)',up:'UP',down:'DOWN',still:'STILL',rep:'Rep',ok:'Keep it up.',t_visibility:'Keep your whole body in view.',t_lockout:'Fully straighten between reps.',t_height:'Get your chin over the bar.',t_depth:'Go a bit deeper.',t_bodyline:'Keep your body in line.',file:'Load a video',cam:'Use the camera',stop:'Stop',ext:'Straight arms or legs (°)',flex:'Required bend (°)',csv:'Download CSV',load:'Loading the model…',run:'Analysing',end:'Analysis finished',errM:'The model did not load. Check your connection and try again.',errV:'This browser can’t read the video. Convert it to MP4 (H.264) and load it again.',errC:'Camera unavailable. Open the page over https or localhost and allow access.',front:'Film from the front, whole body in view.',side:'Film from the side, whole body in view.',GOOD:'GOOD REP',NOREP:'NO REP',NE:'NOT EVALUABLE',visibility:'body not visible',lockout:'incomplete lockout',height:'chin to bar',depth:'not deep enough',bodyline:'body not straight'}};
+const T={it:{pick:'Scegli l’esercizio',hist:'Storico',wipe:'Cancella storico',sure:'Tocca di nuovo per cancellare',empty:'Ancora nessun allenamento.',back:'← Home',rear:'Fotocamera posteriore',selfie:'Fotocamera frontale',sound:'Suoni',ready:'Video pronto: premi Scarica video.',vid:'Scarica video',make:'Creo il video: tieni la pagina aperta e in primo piano.',made:'Video scaricato.',errX:'Questo browser non riesce a creare il video. Prova con Chrome aggiornato.',speed:'Velocità (spalle)',scores:'Voti',outof:'Su 100, in base ai controlli superati.',tip:'Consiglio',height_cm:'Altezza (cm)',up:'SU',down:'GIÙ',still:'FERMO',rep:'Rip.',ok:'Continua così.',t_visibility:'Inquadra tutto il corpo.',t_lockout:'Distendi del tutto tra una ripetizione e l’altra.',t_height:'Porta il mento sopra la sbarra.',t_depth:'Scendi un po’ di più.',t_bodyline:'Tieni il corpo in linea.',file:'Carica un video',cam:'Usa la fotocamera',stop:'Ferma',ext:'Braccia o gambe distese (°)',flex:'Piegamento richiesto (°)',csv:'Scarica CSV',load:'Carico il modello…',run:'Analisi in corso',end:'Analisi finita',errM:'Modello non caricato. Controlla la connessione e riprova.',errV:'Il browser non legge questo video. Convertilo in MP4 (H.264) e ricaricalo.',errC:'Fotocamera non disponibile. Apri la pagina da https o localhost e consenti l’accesso.',front:'Riprendi di fronte, a figura intera.',side:'Riprendi di lato, a figura intera.',GOOD:'GOOD REP',NOREP:'NO REP',NE:'NON VALUTABILE',visibility:'corpo non visibile',lockout:'distensione incompleta',height:'mento alla sbarra',depth:'poca profondità',bodyline:'corpo non allineato'},
+en:{pick:'Choose your exercise',hist:'History',wipe:'Clear history',sure:'Tap again to clear',empty:'No workouts yet.',back:'← Home',rear:'Rear camera',selfie:'Front camera',sound:'Sounds',ready:'Video ready: press Download video.',vid:'Download video',make:'Making the video: keep this page open and in front.',made:'Video downloaded.',errX:'This browser can’t create the video. Try an up-to-date Chrome.',speed:'Speed (shoulders)',scores:'Scores',outof:'Out of 100, from the checks passed.',tip:'Tip',height_cm:'Height (cm)',up:'UP',down:'DOWN',still:'STILL',rep:'Rep',ok:'Keep it up.',t_visibility:'Keep your whole body in view.',t_lockout:'Fully straighten between reps.',t_height:'Get your chin over the bar.',t_depth:'Go a bit deeper.',t_bodyline:'Keep your body in line.',file:'Load a video',cam:'Use the camera',stop:'Stop',ext:'Straight arms or legs (°)',flex:'Required bend (°)',csv:'Download CSV',load:'Loading the model…',run:'Analysing',end:'Analysis finished',errM:'The model did not load. Check your connection and try again.',errV:'This browser can’t read the video. Convert it to MP4 (H.264) and load it again.',errC:'Camera unavailable. Open the page over https or localhost and allow access.',front:'Film from the front, whole body in view.',side:'Film from the side, whole body in view.',GOOD:'GOOD REP',NOREP:'NO REP',NE:'NOT EVALUABLE',visibility:'body not visible',lockout:'incomplete lockout',height:'chin to bar',depth:'not deep enough',bodyline:'body not straight'}};
 let L='it',c,lm,run=0,stream;
 const t=k=>T[L][k],say=k=>$('msg').textContent=t(k);
 function texts(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  const k=$('ex').value||'pullup';$('ex').innerHTML=Object.entries(Engine.EX).map(([i,e])=>`<option value="${i}">${e[L]}</option>`).join('');$('ex').value=k;
  $('view').textContent=t(k==='pullup'?'front':'side');$('flex').disabled=['pullup','squat'].includes(k);show()}
-function reset(){const k=$('ex').value;c=Engine.Counter(k,{ext:+$('ext').value,flex:+$('flex').value});hist=[];px=0;$('speed').textContent=0;$('dir').textContent='';show()}
+function reset(){const k=$('ex').value;c=Engine.Counter(k,{ext:+$('ext').value,flex:+$('flex').value});hist=[];px=0;trail=[];seenN=beeped=0;camBlob=null;$('speed').textContent=0;$('dir').textContent='';show()}
 function pick(){halt();const e=Engine.EX[$('ex').value];$('ext').value=e.ext;$('flex').value=e.flex;$('flex').disabled=['pullup','squat'].includes($('ex').value);$('view').textContent=t($('ex').value==='pullup'?'front':'side');reset()}
 const score=x=>{if(x.status==='NE')return'–';const k=$('ex').value,n=k==='pushup'?3:2;return Math.round(100*(n-x.fail.length)/n)};
 let hist=[],px=0;
-function show(){if(!c)return;const r=c.reps,l=r.at(-1);$('name').textContent=Engine.EX[$('ex').value][L];
+function show(){if(!c)return;const r=c.reps,l=r.at(-1);if(r.length>beeped){beeped=r.length;beep(l.status)}$('name').textContent=Engine.EX[$('ex').value][L];
  $('count').textContent=r.filter(x=>x.status==='GOOD').length;
  $('state').textContent=l?t(l.status):'';$('state').className=l&&l.status!=='GOOD'?'bad':'';
  $('log').innerHTML=r.map(x=>`<li><span>${t('rep')} ${x.n}</span><b>${score(x)}</b><small>${t(x.status)}${x.fail.length?': '+x.fail.map(t).join(', '):''}</small></li>`).join('');
@@ -55,33 +58,64 @@ async function model(){if(lm)return true;say('load');try{const u='https://cdn.js
  const m=await import(u+'/vision_bundle.mjs');const f=await m.FilesetResolver.forVisionTasks(u+'/wasm');
  lm=await m.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO'});return true}catch(e){console.error(e);say('errM');return false}}
 let stamp=0;
+let trail=[],seenN=0,beeped=0,ac,rec,camBlob;
+function overlay(x,p,tr,k,ox,oy,col){const P=i=>[ox+p[i].x*k,oy+p[i].y*k],ok=i=>p[i].visibility>.5,u=Math.max(1,v.videoWidth*k/720);
+ x.lineWidth=5*u;x.strokeStyle=col;
+ for(const [a,b] of [[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])
+  if(ok(a)&&ok(b)){x.beginPath();x.moveTo(...P(a));x.lineTo(...P(b));x.stroke()}
+ x.fillStyle='#ffbe3c';let q;for(const [X,Y] of tr){const n=[ox+X*k,oy+Y*k];if(!q||Math.hypot(n[0]-q[0],n[1]-q[1])>13*u){x.beginPath();x.arc(...n,4*u,0,7);x.fill();q=n}}
+ for(let i=11;i<29;i++)if(![17,18,19,20,21,22].includes(i)&&ok(i)){x.fillStyle='#fff';x.beginPath();x.arc(...P(i),6*u,0,7);x.fill()}
+ x.font=`700 ${19*u}px Arial`;x.textAlign='center';
+ for(const [a,j,b] of [[11,13,15],[12,14,16],[13,11,23],[14,12,24],[11,23,25],[12,24,26],[23,25,27],[24,26,28]])if(ok(a)&&ok(j)&&ok(b)){
+  let d=Math.abs(Math.atan2(p[a].y-p[j].y,p[a].x-p[j].x)-Math.atan2(p[b].y-p[j].y,p[b].x-p[j].x))*180/Math.PI;if(d>180)d=360-d;
+  const [X,Y]=P(j),dx=(j%2?1:-1)*(p[11].x>p[12].x?1:-1)*42*u;
+  x.fillStyle='#0f1218';x.fillRect(X+dx-27*u,Y-14*u,54*u,28*u);x.fillStyle='#fff';x.fillText(Math.round(d)+'°',X+dx,Y+7*u)}}
+function beep(st){if(!$('snd').checked||!ac)return;
+ (st==='GOOD'?[[880,0],[1320,.13]]:st==='NOREP'?[[180,0],[140,.2]]:[[440,0]]).forEach(([f,at])=>{const o=ac.createOscillator(),n=ac.createGain(),T0=ac.currentTime+at;
+  o.type=st==='NOREP'?'square':'sine';o.frequency.value=f;n.gain.setValueAtTime(.3,T0);n.gain.exponentialRampToValueAtTime(.001,T0+.18);o.connect(n).connect(ac.destination);o.start(T0);o.stop(T0+.2)})}
+const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()};
 function frame(time){const w=v.videoWidth,h=v.videoHeight;if(cv.width!==w){cv.width=w;cv.height=h}g.drawImage(v,0,0);
  const p=lm.detectForVideo(v,stamp+=33).landmarks[0]?.map(q=>({x:q.x*w,y:q.y*h,visibility:q.visibility}));
  speed(p,time);const out=c.update(p,time);if(out.done)show();
- if(p){g.lineWidth=w/150;g.strokeStyle=c.reps.at(-1)?.status==='NOREP'?'#ff4d55':'#3ddc6d';
-  for(const [a,b] of [[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])
-   if(p[a].visibility>.5&&p[b].visibility>.5){g.beginPath();g.moveTo(p[a].x,p[a].y);g.lineTo(p[b].x,p[b].y);g.stroke()}}return p}
+ if(c.reps.length!==seenN){seenN=c.reps.length;trail=[]}
+ if(p){const j=$('ex').value==='squat'?23:11;if(p[j].visibility>.5){trail.push([(p[j].x+p[j+1].x)/2,(p[j].y+p[j+1].y)/2]);if(trail.length>150)trail.shift()}
+  overlay(g,p,trail,1,0,0,c.reps.at(-1)?.status==='NOREP'?'#ff4646':'#50dc64')}
+ return p}
 let data=[],ready=false;
 function halt(){ready=false;$('vid').disabled=true;run++;stream?.getTracks().forEach(x=>x.stop());stream=null;v.srcObject=null}
-function done(){c.finish();show();say('end')}
+const load=()=>{try{return JSON.parse(localStorage.getItem('cal-hist'))||[]}catch{return[]}};
+let saved;
+function done(){c.finish();show();say('end');if(saved===c||!c.reps.length)return;saved=c;
+ const n=c.reps.map(score).filter(x=>x!=='–');
+ try{localStorage.setItem('cal-hist',JSON.stringify([{d:Date.now(),ex:$('ex').value,good:c.reps.filter(r=>r.status==='GOOD').length,tot:c.reps.length,avg:n.length?Math.round(n.reduce((a,b)=>a+b)/n.length):'–'},...load()].slice(0,200)))}catch{}}
+function home(){halt();document.querySelector('main').hidden=true;$('home').hidden=false;$('wipe').textContent=t('wipe');
+ $('cards').innerHTML=Object.entries(Engine.EX).map(([k,e])=>`<button data-k="${k}">${e[L]}<small>${t(k==='pullup'?'front':'side')}</small></button>`).join('');
+ const h=load();$('hist').innerHTML=h.length?h.map(x=>`<tr><td>${new Date(x.d).toLocaleDateString(L)}</td><td>${Engine.EX[x.ex][L]}</td><td>${x.good}/${x.tot} GOOD</td><td>${x.avg}</td></tr>`).join(''):`<tr><td>${t('empty')}</td></tr>`}
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ex').value=b.dataset.k;$('home').hidden=true;document.querySelector('main').hidden=false;pick();$('msg').textContent=''};
+$('back').onclick=()=>{if(rec?.state==='recording')c.finish(),done();home()};
+$('wipe').onclick=e=>{if(e.target.textContent===t('sure')){try{localStorage.removeItem('cal-hist')}catch{}home()}else e.target.textContent=t('sure')};
 const once=n=>new Promise((ok,no)=>{v.addEventListener(n,ok,{once:true});v.addEventListener('error',no,{once:true})});
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;halt();const me=run;reset();if(!await model())return;
+$('file').onchange=async e=>{audio();const f=e.target.files[0];e.target.value='';if(!f)return;halt();const me=run;reset();if(!await model())return;
  try{const ready=once('loadeddata');v.src=URL.createObjectURL(f);v.load();await ready;if(!v.videoWidth)throw 0}catch{say('errV');return}
- say('run');data=[];for(let s=0.001;s<v.duration&&me===run;s+=1/30){const seek=once('seeked');v.currentTime=s;await seek;data.push({time:s,p:frame(s),v:$('speed').textContent})}
+ say('run');data=[];for(let s=0.001;s<v.duration&&me===run;s+=1/30){const seek=once('seeked');v.currentTime=s;await seek;{const p=frame(s);data.push({time:s,p,tr:trail.slice(),v:$('speed').textContent})}}
  if(me===run){done();ready=true;$('vid').disabled=false}};
-$('cam').onclick=async()=>{halt();const me=run;reset();if(!await model())return;
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});v.removeAttribute('src');v.srcObject=stream;await v.play()}catch{say('errC');return}
- say('run');(function loop(){if(me!==run)return;frame(performance.now()/1000);requestAnimationFrame(loop)})()};
-$('stop').onclick=()=>{halt();done()};
-$('csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['rep,result,reasons,extension,min_angle\n'+c.reps.map(r=>[r.n,r.status,r.fail.join(' '),r.ext,r.min].join()).join('\n')]));a.download='reps.csv';a.click()};
+$('cam').onclick=async()=>{audio();halt();const me=run;reset();if(!await model())return;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('face').value}});v.removeAttribute('src');v.srcObject=stream;await v.play()}catch{say('errC');return}
+ say('run');let x,mine;
+ try{const o=document.createElement('canvas');o.width=1080;o.height=1350;x=o.getContext('2d');
+  const type=['video/mp4;codecs=avc1','video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),parts=[];
+  mine=rec=new MediaRecorder(o.captureStream(30),{mimeType:type,videoBitsPerSecond:5e6});
+  rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{if(mine!==rec||!c.reps)return;camBlob=new Blob(parts,{type});$('vid').disabled=false;say('ready')};rec.start(1000)
+ }catch(e){console.error(e);say('errX')}
+ navigator.wakeLock?.request('screen').catch(()=>{});
+ (function loop(){if(me!==run)return;const time=performance.now()/1000,p=frame(time);if(x&&v.videoWidth)paint(x,{time,p,tr:trail,v:$('speed').textContent});requestAnimationFrame(loop)})()};
+$('stop').onclick=()=>{const r=rec;halt();done();if(r?.state==='recording')r.stop()};
+const save=(blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='calisthenics.'+(blob.type.includes('mp4')?'mp4':'webm');a.click()};
 // Video da scaricare: riproduce in tempo reale e ridisegna scheletro e pannello
 function paint(x,d){const w=v.videoWidth,h=v.videoHeight,k=Math.min(720/w,1350/h),ox=(720-w*k)/2,oy=(1350-h*k)/2;
  x.fillStyle='#000';x.fillRect(0,0,720,1350);x.drawImage(v,ox,oy,w*k,h*k);
  const seen=c.reps.filter(r=>r.end<=d.time),last=seen.at(-1),p=d.p;
- if(p){const P=i=>[ox+p[i].x*k,oy+p[i].y*k];x.lineWidth=6;x.strokeStyle=last&&last.status==='NOREP'?'#ff4646':'#50dc64';
-  for(const [a,b] of [[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]])
-   if(p[a].visibility>.5&&p[b].visibility>.5){x.beginPath();x.moveTo(...P(a));x.lineTo(...P(b));x.stroke();
-    x.fillStyle='#fff';for(const j of [a,b]){x.beginPath();x.arc(...P(j),7,0,7);x.fill()}}}
+ if(p)overlay(x,p,d.tr||[],k,ox,oy,last&&last.status==='NOREP'?'#ff4646':'#50dc64');
  x.fillStyle='#12151c';x.fillRect(720,0,360,1350);
  const T_=(s,y,size,col,px=750,al='left')=>{x.font=`700 ${size}px Arial`;x.fillStyle=col;x.textAlign=al;x.fillText(s,px,y,310)};
  T_(Engine.EX[$('ex').value][L].toUpperCase(),95,50,'#fff');T_(t('speed'),170,22,'#969eac');
@@ -91,7 +125,7 @@ function paint(x,d){const w=v.videoWidth,h=v.videoHeight,k=Math.min(720/w,1350/h
  x.fillStyle='#342814';x.fillRect(736,1190,328,136);T_(t('tip'),1228,24,'#ffbe3c',756);
  const words=t(last&&last.fail.length?'t_'+last.fail[0]:'ok').split(' ');let line='',y=1262;x.font='700 23px Arial';
  for(const q of words){if(x.measureText(line+q).width>290){T_(line,y,23,'#fff',756);line='';y+=28}line+=q+' '}T_(line,y,23,'#fff',756)}
-$('vid').onclick=async()=>{if(!ready)return;const me=++run;$('vid').disabled=true;
+$('vid').onclick=async()=>{if(camBlob)return save(camBlob);if(!ready)return;const me=++run;$('vid').disabled=true;
  try{const o=document.createElement('canvas');o.width=1080;o.height=1350;const x=o.getContext('2d');
   const type=['video/mp4;codecs=avc1','video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
   const seek=once('seeked');v.currentTime=0;await seek;paint(x,data[0]);
@@ -105,5 +139,5 @@ $('vid').onclick=async()=>{if(!ready)return;const me=++run;$('vid').disabled=tru
    a.download='calisthenics.'+(type.includes('mp4')?'mp4':'webm');a.click();say('made');$('vid').disabled=false}
  }catch(e){console.error(e);say('errX')}};
 $('ex').onchange=pick;$('lang').onchange=e=>{L=e.target.value;texts()};
-texts();pick();
+texts();pick();home();
 </script></html>
