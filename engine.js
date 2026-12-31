@@ -2,14 +2,14 @@
 (function(g){
 const J={s:[11,12],e:[13,14],w:[15,16],h:[23,24],k:[25,26],a:[27,28]};
 const EX={
- pullup:{it:'Trazioni',en:'Pull-ups',joint:['s','e','w'],ext:165,flex:90,flexHint:'mouth'},
+ pullup:{it:'Trazioni',en:'Pull-ups',joint:['s','e','w'],ext:160,flex:90,flexHint:'mouth'},
  pushup:{it:'Piegamenti',en:'Push-ups',joint:['s','e','w'],ext:160,flex:90,line:160},
  dip:{it:'Dip',en:'Dips',joint:['s','e','w'],ext:160,flex:90},
  squat:{it:'Squat',en:'Squats',joint:['h','k','a'],ext:165,flex:100,depth:true}};
 const ang=(a,b,c)=>{const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y;
  return Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy)||1))))*180/Math.PI};
 function Counter(key,opt={}){
- const c={...EX[key],...opt};let hist=[],phase='wait',top=0,rep=null,pend=null;const reps=[];
+ const c={...EX[key],...opt};let near=null,hist=[],phase='wait',top=0,rep=null,pend=null;const reps=[];
  function judge(r){
   const fail=[];let status='GOOD';
   if(r.seen<0.7*r.n){status='NE';fail.push('visibility')}
@@ -29,6 +29,8 @@ function Counter(key,opt={}){
  function update(lm,t){
   const sides=[0,1].filter(i=>lm&&c.joint.every(j=>lm[J[j][i]]&&(lm[J[j][i]].visibility??1)>0.5));
   if(!sides.length){if(rep)rep.n++;return{angle:null,done:null}}
+  if(key!=='pullup'&&sides.length===2){const vis=i=>c.joint.reduce((s,j)=>s+(lm[J[j][i]].visibility??1),0);
+   if(near===null||vis(1-near)>vis(near)+0.15)near=vis(1)>vis(0)?1:0;sides.splice(0,2,near)}
   const P=(j,i)=>lm[J[j][i]];
   const angs=sides.map(i=>ang(P(c.joint[0],i),P(c.joint[1],i),P(c.joint[2],i)));
   hist.push(angs.reduce((a,b)=>a+b)/angs.length);if(hist.length>5)hist.shift();
